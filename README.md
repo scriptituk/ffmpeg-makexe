@@ -8,7 +8,7 @@ A simple Bash script to automate building FFmpeg natively from source on Windows
 optionally incorporating [xfade-easing] patches.
 
 It can build:
-- a shared (DLL) version with rich configuration using clang or gcc toolchains under Mingw64;\
+- a shared (DLL) version with rich configuration using clang or gcc toolchains;\
   this does *not* build external libraries but links them in from a package-managed FFmpeg installation
 - a minimal static version with x264+zlib using MSVC or LLVM/clang-cl toolsets
 
@@ -23,20 +23,21 @@ but the `-n` option builds plain vanilla FFmpeg without it.
 
 1. Launch a MSYS2 Environment terminal from a shortcut in the Windows Start Menu (MSYS2 folder)
    or run `C:\msys64\msys2_shell.cmd -env` from a Command Prompt window
-   where `env` is one of `msys`/`urct64`/`clang64`/`clangarm64`/`mingw64`:
+   where `env` is one of `msys`/`urct64`/`clang64`/`clangarm64`:
 
    - MSYS environment (default) for a minimal static build using the MSVC or LLVM toolchain and UCRT runtime
      - requires Microsoft Visual C++ installed and [msys2-vcvars.sh] in same directory as [ffmpeg-makexe.sh]
      - requires Visual Studio [Clang components](https://learn.microsoft.com/en-us/cpp/build/clang-support-msbuild#install-1)
-       to use the optional MSVC-compatible clang-cl compiler
+       to use the optional MSVC-compatible clang-cl compiler\
+       (run the script with option `-l`)
    - UCRT64 environment for a shared build using the GCC toolchain and UCRT runtime
    - CLANG64 environment for a shared build using the Clang-LLVM toolchain and UCRT runtime
    - CLANGARM64 environment for a shared build using the Clang-LLVM toolchain *(untested)*
-   - MINGW64 environment for a shared build using the old MSVCRT runtime *(not recommended)*
 
    The type of build is determined by environment variable MSYSTEM which defaults to MSYS.
 
-   For clang-cl use option `-l` in the next step.
+1. If you are rebuilding FFmpeg the `pacman` system might need upgrading:\
+   run `pacman -Syu` to synchronise the system databases and update installed packages.
 
 1. Download and run [ffmpeg-makexe.sh];
    it creates executables in
@@ -63,7 +64,7 @@ Run `./ffmpeg-makexe.sh -h` for command-line usage and options:
 Simple FFmpeg builder for the Windows platform, optionally with xfade-easing
 
 Requires MSYS2: follow instructions at https://www.msys2.org
-UCRT64/CLANG64/CLANGARM64/MINGW64 environment builds a feature-rich shared version
+UCRT64/CLANG64/CLANGARM64 environment builds a feature-rich shared version
 MSYS environment builds a basic static version (requires Microsoft Visual Studio)
  (to use LLVM/clang-cl instead of MSVC use option -l)
 All requisite tools are installed as needed via a package manager (pacman)
@@ -77,14 +78,15 @@ Options:
     -g do not disable GPU options that can break configure (not MSYS)
     -c <opts> append options to ffmpeg configure command (not MSYS)
        (-c cannot enable external libraries that are not installed)
-    -n do not patch in xfade-easing, just build vanilla FFmpeg instead
+    -n do not patch in xfade-easing, just build plain vanilla FFmpeg instead
     -r rebuild from scratch (removes cached downloads and build trees)
     -d <flags> set debug flags (e.g. -d SL):
        S trace shell command execution (set -x)
        M trace makefile recipe execution (--debug=print)
        L enable logging to ./ffmpeg-makexe-<environment>.log
        T use ./tmp/ for temporary files and keep them on exit
-    -h print this message
+    -h print this help message
+Updates: first refresh pacman database and update installed packages: pacman -Syu
 
 See https://github.com/scriptituk/ffmpeg-makexe for more information
 See https://github.com/scriptituk/msys2-mcvars used to ingest MSVC environment
@@ -95,18 +97,17 @@ See https://github.com/scriptituk/xfade-easing for xfade-easing usage
 
 The version built is the latest FFmpeg release supported by pacman.
 This is because external library dependencies work with that release but may not work with earlier releases.
-The static build will almost certainly work however, so perhaps that should be an option.
 
 ### xfade-easing
 
-You can switch [xfade-easing] support in or out with the `-n` option.
+You can remove [xfade-easing] support with the `-n` option.
 This does not cause `configure` to re-run; it just re-compiles `libavfilter/vf_xfade.c` and re-installs.
-So for a plain FFmpeg build, run `./ffmpeg-makexe.sh -n`.
+So for a plain vanilla FFmpeg build, run `./ffmpeg-makexe.sh -n`.
 
 ## Details
 
-There are two versions: a static ffmpeg.exe and a [tar](https://learn.microsoft.com/en-us/windows/tar/) archive containing ffmpeg.exe and dependent DLLs,
-both include the [ffprobe] utility.
+There are two versions: a basic static ffmpeg.exe and a more functional [tar](https://learn.microsoft.com/en-us/windows/tar/) archive containing ffmpeg.exe and dependent DLLs.
+Both include the [ffprobe] utility.
 
 ### Static Visual Studio builds
 
@@ -234,7 +235,6 @@ The test was run on a VirtualBox Windows 10 client, so is slower than a native 
 | MSYS | clangcl | static | 27.996 | 09:42 |
 | UCRT64 | ucrt64 | shared| 169.155<sup>a</sup> | 10:48 |
 | CLANG64 | clang64 | shared| 154.542<sup>a</sup> | 10:47 |
-| MINGW64 | mingw64 | shared| 169.574<sup>a</sup> | 17:07 |
 | – | cross<sup>b</sup> | static | 116.541 | 17:01 |
 
 <sup>a</sup> size includes uncompressed package-installed external DLLs\
@@ -243,8 +243,9 @@ The test was run on a VirtualBox Windows 10 client, so is slower than a native 
 ## See also
 
 - [scriptituk/xfade-easing](https://github.com/scriptituk/xfade-easing) – Easing and extensions for FFmpeg Xfade filter
-- [scriptituk/msys2-vcvars](https://github.com/scriptituk/msys2-vcvars) – Import MSVC environment variables into Msys2
-- [Msys2 Environments](https://www.msys2.org/docs/environments/) – environment for building, installing and running native Windows software
+- [scriptituk/msys2-vcvars](https://github.com/scriptituk/msys2-vcvars) – Import MSVC environment variables into MSYS2
+- [MSYS2 Environments](https://www.msys2.org/docs/environments/) – Unix-like environments for building native software against the Windows APIs
+- [MinGW-w64](https://www.mingw-w64.org/) – headers, libraries and tools for compiler toolchains to generate Windows binaries
 - [Visual Studio Community Edition](https://visualstudio.microsoft.com/vs/community/) – free Microsoft Visual Studio Community edition
 - [ffmpeg-windows-build-helpers](https://github.com/rdp/ffmpeg-windows-build-helpers) – cross compiles Windows 32/64-bit FFmpeg tools and dependencies
 - [media-autobuild_suite](https://github.com/m-ab-s/media-autobuild_suite) – Windows Batchscript, builds Mingw-w64/GCC FFmpeg and other media tools

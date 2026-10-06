@@ -25,7 +25,7 @@ _help() {
 Simple FFmpeg builder for the Windows platform, optionally with xfade-easing
 
 Requires MSYS2: follow instructions at https://www.msys2.org
-UCRT64/CLANG64/CLANGARM64/MINGW64 environment builds a feature-rich shared version
+UCRT64/CLANG64/CLANGARM64 environment builds a feature-rich shared version
 MSYS environment builds a basic static version (requires Microsoft Visual Studio)
  (to use LLVM/clang-cl instead of MSVC use option -l)
 All requisite tools are installed as needed via a package manager (pacman)
@@ -39,14 +39,15 @@ Options:
     -g do not disable GPU options that can break configure (not MSYS)
     -c <opts> append options to ffmpeg configure command (not MSYS)
        (-c cannot enable external libraries that are not installed)
-    -n do not patch in xfade-easing, just build vanilla FFmpeg instead
+    -n do not patch in xfade-easing, just build plain vanilla FFmpeg instead
     -r rebuild from scratch (removes cached downloads and build trees)
     -d <flags> set debug flags (e.g. -d SL):
        S trace shell command execution (set -x)
        M trace makefile recipe execution (--debug=print)
        L enable logging to ./ffmpeg-makexe-<environment>.log
        T use ./tmp/ for temporary files and keep them on exit
-    -h print this message
+    -h print this help message
+Updates: first refresh pacman database and update installed packages: pacman -Syu
 
 See https://github.com/scriptituk/ffmpeg-makexe for more information
 See https://github.com/scriptituk/msys2-mcvars used to ingest MSVC environment
@@ -210,7 +211,6 @@ echo "start $env build ------------------------------"
 
 case $env in
 
-mingw64) echo "Warning: $env uses the old MSVCRT runtime library" ;&
 ucrt64 | clang64 | clangarm64)
 
 echo 'get externals ------------------------------'
@@ -400,7 +400,7 @@ pushd $build >> $log
 
 echo "configure $package ------------------------------"
 if [[ ! -f Makefile ]]; then
-    # relative paths needed to help Msys2 automatic path conversion
+    # relative paths needed to help MSYS2 automatic path conversion
     tc=--toolchain=msvc
     if [[ -n $o_llvm ]]; then
         tc='--cc=clang-cl --cxx=clang-cpp'
