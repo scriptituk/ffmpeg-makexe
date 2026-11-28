@@ -192,7 +192,7 @@ ffmpeg_url=https://ffmpeg.org/releases/ffmpeg-$rel.tar.gz
 _init $ffmpeg_url
 
 # install xfade patch
-XE_SRC=https://github.com/scriptituk/xfade-easing/raw/refs/heads/main/src
+XE_SRC=https://github.com/scriptituk/xfade-easing/raw/main/src
 _get $XE_SRC/xfade-easing.h
 _get $XE_SRC/vf_xfade.patch
 if ! cmp -s $ddown/xfade-easing.h $xfd/xfade-easing.h; then
@@ -310,7 +310,10 @@ fi
 msvc | clangcl)
 
 if ! command -v $CC > /dev/null; then
-    [[ -f msys2-vcvars.sh ]] || _err 'missing script msys2-vcvars.sh'
+    if [[ ! -f msys2-vcvars.sh ]]; then
+        _get 'https://github.com/scriptituk/msys2-vcvars/raw/main/msys2-vcvars.sh'
+        _cmd "cp $dest ."
+    fi
     [[ $o_debug =~ S ]] && DEBUG=yes
     source msys2-vcvars.sh
     vcvarsall x64 || _err 'vcvarsall failed'
@@ -328,7 +331,8 @@ export PKG_CONFIG_PATH=$dlib/pkgconfig:$PKG_CONFIG_PATH
 
 # make zlib ----------
 
-_init https://www.zlib.net/zlib-1.3.1.tar.gz
+_init https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz
+#_init https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz
 
 pushd $build >> $log
 
@@ -374,10 +378,10 @@ pushd $build >> $log
 echo "configure $package ------------------------------"
 if [[ ! -f Makefile ]]; then
     # config files - see https://www.gnu.org/software/gettext/manual/html_node/config_002eguess.html
-    _get 'https://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.guess;hb=HEAD' config.guess
-    _get 'https://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.sub;hb=HEAD' config.sub
-    cmp -s $ddown/config.guess $src/config.guess || cp -f $ddown/config.guess $src/
-    cmp -s $ddown/config.sub $src/config.sub || cp -f $ddown/config.sub $src/
+#   _get 'https://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.guess;hb=HEAD' config.guess
+#   _get 'https://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.sub;hb=HEAD' config.sub
+#   cmp -s $ddown/config.guess $src/config.guess || cp -f $ddown/config.guess $src/
+#   cmp -s $ddown/config.sub $src/config.sub || cp -f $ddown/config.sub $src/
     # no clang-cl support
     CC=cl \
     $src/configure --prefix=$prefix --disable-cli --enable-static
