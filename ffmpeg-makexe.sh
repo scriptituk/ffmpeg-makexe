@@ -114,7 +114,7 @@ _chkv() { # check and hack file conflict: ffmpeg/VERSION vs /clang64/include/c++
 _init() { # download source tarball and set vars for build
     _get $1 # sets $dest
     tar -tzf $dest > /dev/null # check integrity
-    [[ $? -ne 0 ]] && _err "tar -tzf $dest  failed"
+    [[ $? -ne 0 ]] && _err "tar -tzf $dest failed"
     echo "initialise $env $target ------------------------------"
     target=$(tar -tzf $dest | head -1 | sed 's,/,,')
     package=$(cut -d- -f1 <<<$target)
