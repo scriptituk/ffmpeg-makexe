@@ -26,10 +26,9 @@ but the `-n` option builds plain vanilla FFmpeg without it.
    where `env` is one of `msys`/`urct64`/`clang64`/`clangarm64`:
 
    - MSYS environment (default) for a minimal static build using the MSVC or LLVM toolchain and UCRT runtime
-     - requires Microsoft Visual C++ installed and [msys2-vcvars.sh] in same directory as [ffmpeg-makexe.sh]
+     - requires Microsoft Visual C++ installed (choose the **Desktop development with C++** workload)
      - requires Visual Studio [Clang components](https://learn.microsoft.com/en-us/cpp/build/clang-support-msbuild#install-1)
-       to use the optional MSVC-compatible clang-cl compiler\
-       (run the script with option `-l`)
+       for the optional MSVC-compatible clang-cl compiler
    - UCRT64 environment for a shared build using the GCC toolchain and UCRT runtime
    - CLANG64 environment for a shared build using the Clang-LLVM toolchain and UCRT runtime
    - CLANGARM64 environment for a shared build using the Clang-LLVM toolchain *(untested)*
@@ -43,7 +42,7 @@ but the `-n` option builds plain vanilla FFmpeg without it.
    it creates executables in
    `/opt/scriptituk/<env>/dist/`
    where `<env>` is the MSYS2 MinGW environment in lower-case,
-   or `msvc` or `clangcl` for the MSYS environment (not `msys`).
+   or `msvc` or `clangcl` (option `-l`) for the MSYS environment
 
 1. To install into Windows, run the generated batch script from an Administrator Command Prompt:\
    `C:\msys64\opt\scriptituk\<env>\dist\install-ffmpeg.bat`\
@@ -100,20 +99,21 @@ This is because external library dependencies work with that release but may not
 
 ### xfade-easing
 
-You can remove [xfade-easing] support with the `-n` option.
+You can disable [xfade-easing] support with the `-n` option.
 This does not cause `configure` to re-run; it just re-compiles `libavfilter/vf_xfade.c` and re-installs.
 So for a plain vanilla FFmpeg build, run `./ffmpeg-makexe.sh -n`.
 
 ## Details
 
-There are two versions: a basic static ffmpeg.exe and a more functional [tar](https://learn.microsoft.com/en-us/windows/tar/) archive containing ffmpeg.exe and dependent DLLs.
+There are two versions: a basic static ffmpeg.exe
+and a more functional [tar](https://learn.microsoft.com/en-us/windows/tar/) archive containing ffmpeg.exe and dependent DLLs.
 Both include the [ffprobe] utility.
 
 ### Static Visual Studio builds
 
 The MSYS environment builds a minimal static ffmpeg.exe with x264 encoding and zlib for PNG decoding based on [Roxlu’s guide](https://www.roxlu.com/2019/062/compiling-ffmpeg-with-x264-on-windows-10-using-msvc).
 
-It executes the Visual Studio `vcvarsall.bat` script to ingest the MSVC development environment using [msys2-vcvars].
+It executes the Visual Studio `vcvarsall.bat` script to ingest the MSVC development environment using [msys2-vcvars] which it installs if missing.
 
 If more than one instance of `vcvarsall.bat` is found then set `VCVARSALL_PATH` to the absolute path (Windows or Unix format)
 of the required instance.
@@ -147,8 +147,8 @@ This is for MSVC; clang-cl has the same components.
 ```
 configuration:
   --extra-version=scriptituk/ffmpeg-makexe --prefix=/opt/scriptituk/msvc
-  --enable-static --disable-shared
-  --target-os=win64 --arch=x86_64 --pkg-config-flags=--static
+  --disable-shared --enable-static
+  --pkg-config-flags=--static --target-os=win64 --arch=x86_64
   --toolchain=msvc
   --extra-cflags='-utf-8 -MT -wd4090 -wd4101 -wd4113 -wd4114 -wd4133 -Wv:12'
   --disable-ffplay --disable-debug --disable-doc
